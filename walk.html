@@ -264,7 +264,7 @@ new ResizeObserver(applyQ).observe(stage);applyQ();
 let pl,ready=false,lt=0,lp=performance.now(),rate=1,test=null;
 function go(t){if(!ready)return;pl.seekTo(Math.max(0,t+.01),true);pl.playVideo();lt=t;lp=performance.now()}
 function tick(){const now=performance.now(),dt=Math.min(.1,(now-lp)/1000);
- if(test!==null)lt=test;else if(ready){const c=pl.getCurrentTime()||0,play=pl.getPlayerState()===1;let t=play?lt+(now-lp)/1000*rate:c;if(!play||Math.abs(c-t)>.3)t=c;else t+=(c-t)*.03;lt=t}
+ if(test!==null)lt=test;else if(ready){const c=pl.getPlayerState()===-1?0:pl.getCurrentTime()||0,play=pl.getPlayerState()===1;let t=play?lt+(now-lp)/1000*rate:c;if(!play||Math.abs(c-t)>.3)t=c;else t+=(c-t)*.03;lt=t}
  lp=now;draw(lt,dt);requestAnimationFrame(tick)}
 window.__walk={set:t=>{test=t;first=true},time:t=>{test=t},ev,setMode,state:()=>({wind:W.uB.value.toArray(),ql,ft,calls:R.info.render.calls,tris:R.info.render.triangles,lt,q:(lt-T0)/P,ready})};
 window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{videoId:"ctAMLdnQUfI",playerVars:{playsinline:1,rel:0,origin:location.origin},

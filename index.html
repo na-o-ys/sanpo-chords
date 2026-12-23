@@ -104,7 +104,7 @@ function draw(t){
  if(j!==cs){cs=j;sb.forEach((b,k)=>b.classList.toggle("on",k===j));$("sec").textContent=S[j].n;$("key").textContent="key "+S[j].k}
  const bt=t<T0?-1:Math.floor((t-T0)/P)%4;document.querySelectorAll(".beats i").forEach((x,k)=>x.classList.toggle("on",k===bt))}
 function tick(){ // getCurrentTime は更新が粗いので補間する
- if(ready){const now=performance.now(),c=pl.getCurrentTime()||0,play=pl.getPlayerState()===1;
+ if(ready){const now=performance.now(),c=pl.getPlayerState()===-1?0:pl.getCurrentTime()||0,play=pl.getPlayerState()===1;
   let t=play?lt+(now-lp)/1000*rate:c;if(!play||Math.abs(c-t)>.3)t=c;else t+=(c-t)*.03;lt=t;lp=now;
   if(loop&&play&&t>=loop.t1-.03){pl.seekTo(loop.t0,true);lt=loop.t0}draw(lt)}
  requestAnimationFrame(tick)}
