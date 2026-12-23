@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>散歩の邪魔 コード進行を歩く</title>
+<meta name="description" content="コード進行の設計を、3Dの散歩道として歩くファンメイドページ">
+<meta property="og:title" content="散歩の邪魔 コード進行を歩く"><meta property="og:description" content="コード進行の設計を、3Dの散歩道として歩くファンメイドページ"><meta property="og:type" content="website">
+<meta property="og:url" content="https://na-o-ys.github.io/sanpo-chords/walk.html"><meta property="og:image" content="https://na-o-ys.github.io/sanpo-chords/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 16 16 5l12 11v11H4z' fill='%23d2553f'/%3E%3Cpath d='M13 27v-8h6v8z' fill='%23fff4e0'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#2c2a33;--sub:#6b6675;--card:rgba(255,253,248,.93);--line:rgba(44,42,51,.16);--d:#3f7fb0;--b:#8656a8;--s:#cf6a2c;--p:#74843a;--c:#2b8f92}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{color:var(--ink);font:15px/1.6 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden;background:#f3e4cf}
+#stage{position:fixed;inset:0 0 58px 0}
+#stage canvas{display:block;width:100%;height:100%;cursor:pointer}
+.card{position:absolute;background:var(--card);border-radius:8px}
+#video{position:fixed;top:14px;right:14px;width:356px;height:200px;background:#000;border-radius:8px;overflow:hidden;z-index:3}
+#video iframe,#video #yt{width:100%;height:100%;border:0;display:block}
+#chord{top:14px;left:14px;padding:10px 18px 12px;min-width:230px;z-index:2}
+#chord .top{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;gap:16px}
+#ch{font-size:42px;font-weight:700;line-height:1.15;white-space:nowrap}
+#rn{font-size:17px}
+#aim{left:14px;bottom:72px;padding:14px 20px 16px;width:min(520px,calc(100% - 28px));z-index:2}
+#aim h2{margin:0;font-size:22px;line-height:1.4}
+#aim p{margin:4px 0 0}
+#cams{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;z-index:2;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;color:inherit;cursor:pointer}
+#cams button,#cams a,#rates button{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none}
+#cams button[aria-pressed=true],#rates button[aria-pressed=true]{background:var(--ink);color:#fff}
+#rates{position:fixed;top:222px;right:14px;display:flex;gap:6px;z-index:3}
+#help{top:14px;left:50%;transform:translateX(-50%);padding:16px 22px;width:min(460px,calc(100% - 28px));z-index:5}
+#help h1{font-size:18px;margin:0 0 6px}
+#help dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px;font-size:14px}#help dt{font-weight:600;white-space:nowrap}#help dd{margin:0}
+#help i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 0;background:var(--k)}
+#help .cr{font-size:12px;color:var(--sub);margin:0 0 12px}#help .cr a{color:var(--d)}
+#help button{padding:7px 18px;border:0;border-radius:6px;background:var(--ink);color:#fff}
+#map{position:fixed;left:0;right:0;bottom:0;height:58px;display:flex;background:#fffdf8;z-index:4}
+#map button{border:0;border-right:1px solid var(--line);border-top:4px solid var(--k);background:none;padding:4px 5px;font-size:11px;line-height:1.35;overflow:hidden;text-align:left;min-width:0;white-space:nowrap}
+#map button.on{background:color-mix(in srgb,var(--k) 22%,#fffdf8);font-weight:600}
+#pos{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);pointer-events:none}
+:focus-visible{outline:2px solid var(--d);outline-offset:2px}
+@media(max-width:800px){
+ #video{top:0;left:0;right:0;width:100%;height:max(200px,56.25vw);border-radius:0}
+ #stage{top:max(200px,56.25vw)}
+ #rates{display:none}
+ #chord{padding:6px 12px 8px;min-width:150px;top:8px;left:8px}#ch{font-size:28px}#rn{font-size:14px}
+ #aim{left:8px;bottom:56px;width:calc(100% - 16px);padding:9px 14px 11px}#aim h2{font-size:17px}#aim p{font-size:13.5px;line-height:1.5}
+ #cams{left:8px;right:8px;bottom:8px;justify-content:flex-start;gap:4px;flex-wrap:nowrap;overflow-x:auto}#cams>*{flex:none}#cams button,#cams a{padding:6px 9px;font-size:12px;white-space:nowrap}
+ #map button{font-size:0}
+}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="stage">
+ <div class="card" id="chord"><div class="top"><span id="sec"></span><span id="key"></span></div><div id="ch"></div><div id="rn"></div></div>
+ <div class="card" id="help"><h1>コード進行を歩く</h1><dl>
+  <dt>高さ</dt><dd>いちばん低い音の動き。階段の上り下りがベースラインです</dd>
+  <dt>左右</dt><dd>調の位置。中央が家のある A メジャー、左へ行くほど A マイナー、C メジャーへ離れます</dd>
+  <dt>傾き</dt><dd>前に傾く床は「次へ進みたい」和音、横に傾く床は不安定な和音</dd>
+  <dt>点線の床</dt><dd>行くはずだった場所、または頭の中で鳴る和音</dd>
+  <dt>色</dt><dd><i style="--k:var(--d)"></i>キー内　<i style="--k:var(--b)"></i>借用　<i style="--k:var(--s)"></i>一時的なドミナント　<i style="--k:var(--p)"></i>経過</dd></dl>
+  <p class="cr">非公式のファンメイドです。コードは音源の解析による推定で、解説は個人の解釈です。原曲: <a href="https://www.youtube.com/watch?v=ctAMLdnQUfI">散歩の邪魔 / いよわ feat. 春日部つむぎ</a><br>3D素材: Poly Haven (CC0)、three.js (MIT)</p>
+  <button id="start">歩きはじめる</button></div>
+ <div class="card" id="aim"><h2 id="ah"></h2><p id="ap"></p></div>
+ <div id="cams"><button data-c="auto" aria-pressed="true">おまかせ</button><button data-c="walk">歩く</button><button data-c="side">横から</button><button data-c="top">上から</button><button data-c="free">自由</button><button id="hb">見方</button><button id="qb">画質: 自動</button><a href="index.html">譜面</a></div>
+</div>
+<div id="video"><div id="yt"></div></div>
+<div id="rates"><button data-r="0.5">0.5</button><button data-r="0.75">0.75</button><button data-r="1" aria-pressed="true">1</button></div>
+<div id="map"><div id="pos"></div></div>
+<script src="data.js"></script>
+<script src="drums.js"></script>
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "./vendor/OrbitControls.js";
+import * as W from "./world.js";
+const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const CO={d:"#5b9bc9",b:"#a57cc4",s:"#ea8a4e",p:"#96a557"},ZB=3.1,YS=.56;
+
+// ---- 狙い: [開始拍, カメラ, 見出し, 説明]
+const AIM=[
+[0,"side","階段を上って、出発","低音が A→B→C# と一段ずつ上がります。歩き出しの足取りそのものです。"],
+[6,"walk","曲がるふりをして、まっすぐ","オレンジの床は F#m7 へ行きたがる和音。点線の場所には行かず、明るい D△7 へかわします。"],
+[12,"side","日が陰る下り坂","D が Dm に変わって影が差し、低音は C#→C→B と半音ずつ下りていきます。"],
+[24,"walk","ただいま","E の上で少し浮いてから、家の A に着地。ここが帰る場所だと耳に覚えさせます。"],
+[32,"top","借りた景色をのぞく","F と G は A マイナーの道から借りた和音。左へ寄り道して、すぐ家に戻るのを2回。"],
+[40,"side","3回目は、止まらない","また A に戻ると思わせて Bb へ。C→D→E と上り続け、その勢いでサビに入ります。"],
+[48,"walk","切ないほうから、家へ帰る","明るいサビなのに、始まりは短調の F#m7。家の A はフレーズの最後まで取っておきます。"],
+[68,"top","ふいに、隣の町へ","次は Bm7/E のはずが、短3度上の Dm7 へ。そのまま C メジャーの町に着いてしまいます。"],
+[74,"top","迷子になって、すぐ帰る","D7 は点線の G へ行くはずの和音。行かずに短3度下の Bm7 へ抜けて、家に戻ります。"],
+[80,"side","同じ階段を、もう一度","1番と同じ上り。今度はベースが入り、足音がはっきり聴こえます。"],
+[86,"walk","また曲がらない","F#m7 へ行くと見せて D△7。2回目だと、かわし方が心地よく感じられます。"],
+[92,"side","下り坂は、低音だけで","2番は A の響きを保ったまま、低音だけが C#→C→B と下りていきます。"],
+[112,"top","借りた景色を、もう一度","F→G→A の寄り道を2回。"],
+[120,"side","上って、いったん着地","1番は上りきってサビへ。2番は Bm7→E7 と受けて、家にひと呼吸おきます。"],
+[128,"walk","静かになって、飛び込む","伴奏が薄くなり、最後の G△9 から半音下の F#m7 へ飛び込みます。"],
+[132,"walk","切ないほうから、家へ帰る","サビは同じ設計。傾いた床が続き、A でやっと平らになります。"],
+[152,"top","もう一度、隣の町へ","短3度上へ寄り道。"],
+[158,"top","そして帰る","D7 から短3度下の Bm7 へ。行きと帰りが対称です。"],
+[164,"side","早足で、長い滑り台","1拍ごとに和音が変わります。D#→D→C#→C→B と、床が半音ずつ滑り落ちていきます。"],
+[178,"walk","家の手前で、立ち止まる","E の次は家の A のはず。なのに G で止まり、時間が宙づりになります。"],
+[190,"walk","道が消える","伴奏が消えて歌だけに。もう覚えたサビなので、点線の和音が頭の中で鳴ります。"],
+[204,"walk","道が、そっと戻る","いつもの B7 ではなく、角のない Bm7。床の傾きもゆるやかです。"],
+[208,"top","静かな寄り道","低音のいない C△7。町の景色が夢のようににじみます。"],
+[214,"side","帰り道で、駆け上がる","Bメロの F→G→A がここで再登場。ラスサビの A へ一気に上ります。"],
+[220,"walk","はじめて、家から出発","ずっと F#m7 で始まっていたサビが、ついに A から始まります。取っておいた明るさです。"],
+[224,"side","長い長い滑り台","F#→F→E→D#→D→C# と半音で下り続け、最後に向きを変えて上ります。"],
+[236,"walk","もう一度、家から","出だしは同じ。でも、この先が違います。"],
+[240,"side","今度は、上って帰る","前半は下った F#m7 の先を、今度は F#→G#→A と上ります。寄り道はもうありません。"],
+[252,"top","寄り道を思い出す","隣の町からの帰り道だけを、静かになぞります。"],
+[258,"walk","終わらない散歩","家に着いたと思ったら、全音下の G へ。終止せず、散歩はまだ続いていきます。"]];
+// 行くはずだった場所: [出発拍, 到着拍, 和音, 区分, キー, 文字]
+const EXP=[[6,8,"F#m7","d","A"],[86,88,"F#m7","d","A"],[41,42,"A","d","A"],[121,122,"A","d","A"],
+[66,68,"Bm7/E","d","A"],[150,152,"Bm7/E","d","A"],[206,208,"Bm7/E","d","A"],
+[74,76,"G","d","C"],[158,160,"G","d","C"],[214,216,"G","d","C"],[177,178,"A","d","A"],[218.999,220,"F#m7","d","A"],[258,259,"A","d","A"]];
+// 伴奏のない所で頭の中に鳴る和音
+const HID="B7 s 2,Bm7/E d 1,E7/G# d 1,A d 2,F#m7 d 2,B7 s 2,Bm7/E d 1,E7/G# d 1,A d 2";
+
+// ---- データ整形
+const ev=[];
+S.forEach(s=>{s.q0=s.b*4;let q=s.q0;s.m.forEach(m=>m.split(" ").forEach(c=>{const[n,,f,l]=c.split("|");
+ if(n!="N.C.")ev.push({n,f,k:s.k,q,l:+l,s});q+=+l}));s.q1=q});
+{let q=190;const s=S.find(x=>x.b==47);HID.split(",").forEach(h=>{const a=h.split(" ");ev.push({n:a[0],f:a[1],l:+a[2],k:"A",q,s,hid:1});q+=+a[2]})}
+ev.sort((a,b)=>a.q-b.q);
+const bassPc=n=>{const[a,b]=n.split("/");return NN[b||a.match(/^[A-G](?:#|b)?/)[0]]};
+const cand=n=>{const r=(bassPc(n)-9+12)%12;return r==0?[0]:[r,r-12].filter(h=>h>=-10&&h<=9)};
+{ // 低音の高さ: 跳躍が小さくなるオクターブを選ぶ
+ let pv=[{h:0,c:0,p:null}];
+ ev.forEach(e=>{pv=cand(e.n).map(h=>{let b=null;pv.forEach(x=>{const c=x.c+Math.abs(h-x.h)+.12*Math.abs(h);if(!b||c<b.c)b={h,c,p:x}});return b})});
+ let x=pv.reduce((a,b)=>a.c<b.c?a:b);for(let i=ev.length-1;i>=0;i--){ev[i].h=x.h;x=x.p}}
+const laneX=(f,k)=>(k=="C"?-11:0)+({d:0,p:0,b:-5.5,s:4}[f]);
+const topY=h=>(h+11.5)*YS;
+const push=e=>e.f=="s"||/^V(7|\/|$)/.test(rn(e.n,e.k))||e.n=="Bm7/E"||e.n=="G7";
+ev.forEach(e=>{e.x=laneX(e.f,e.k);e.y=topY(e.h);e.z=-(e.q+e.l/2)*ZB});
+const TOTAL=S.at(-1).q1;
+const near=(n,a)=>cand(n).reduce((x,y)=>Math.abs(x-a)<Math.abs(y-a)?x:y);
+
+// ---- シーン
+const stage=$("stage"),R=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"}),HQ=new URLSearchParams(location.search).has("hq"),LITE=!HQ&&matchMedia("(max-width:800px),(pointer:coarse)").matches;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NeutralToneMapping;R.info.autoReset=false;stage.prepend(R.domElement);
+const sc=new THREE.Scene(),ui=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.5,900),LEN=ZB*TOTAL+90;
+const now_={};for(const k in W.MOOD.A){const v=W.MOOD.A[k];now_[k]=v.isColor?v.clone():v}
+sc.fog=new THREE.Fog(now_.hor.clone(),58,215);
+const hemi=new THREE.HemisphereLight();sc.add(hemi);
+const sun=new THREE.DirectionalLight();sun.castShadow=true;sun.shadow.mapSize.setScalar(LITE?1536:4096);
+Object.assign(sun.shadow.camera,{left:-36,right:36,top:34,bottom:-34,near:1,far:130});sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=3;sc.add(sun,sun.target);
+const lantern=new THREE.PointLight("#ffbe73",0,16,1.6);sc.add(lantern);
+const sky=W.makeSky(sc);
+{ // 空そのものを映り込みに使う
+ const es=new THREE.Scene(),k=W.makeSky(es);k.u.top.value.set("#7ab8ea");k.u.hor.value.set("#fff0d8");k.u.sunC.value.set("#fff0d0");const g=new THREE.Mesh(new THREE.CircleGeometry(600,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:"#b9b48c"}));g.position.y=-20;es.add(g);
+ const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromScene(es,0,1,1000).texture;pm.dispose()}
+W.makeGround(sc,LEN);const chunks=W.makePlants(sc,LEN,LITE,S.filter(s=>s.k=="C").map(s=>-s.q0*ZB+1)),clouds=W.makeClouds(sc,LEN);W.lamps(sc,LEN);
+function label(a,b,o={}){const c=document.createElement("canvas"),g=c.getContext("2d"),F='"Hiragino Sans","Noto Sans JP",sans-serif';
+ g.font="700 64px "+F;const w1=g.measureText(a).width;g.font="500 38px "+F;const w=Math.max(w1,b?g.measureText(b).width:0)+44,h=b?134:92;c.width=w;c.height=h;
+ g.fillStyle=o.bg||"rgba(255,253,248,.95)";g.beginPath();g.roundRect(0,0,w,h,14);g.fill();
+ g.textAlign="center";g.fillStyle=o.fg||"#2c2a33";g.font="700 64px "+F;g.fillText(a,w/2,68);if(b){g.font="500 38px "+F;g.fillStyle=o.sub||"#6b6675";g.fillText(b,w/2,116)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,fog:false,toneMapped:false}));
+ const k=.0125*(o.s||1);m.scale.set(w*k,h*k,1);return m}
+const cm={};for(const f in CO)cm[f]=W.columnMat(CO[f],YS);
+const slabs=[];
+ev.forEach(e=>{const L=e.l*ZB-.35,WD=3.3,g=new THREE.Group();g.position.set(e.x,0,e.z);
+ if(e.hid){const d=W.ghost(WD,L,"#dcd8ff");d.position.y=e.y;d.children[1].material.color.multiplyScalar(1.5);g.add(d);e.slab=d.userData.face}
+ else{const H=e.y-.38+1,c=new THREE.Mesh(W.rounded(WD*.82,H,L*.93,.12),cm[e.f]);c.position.y=H/2-1;c.castShadow=c.receiveShadow=true;
+  const pv=new THREE.Group();pv.position.y=e.y-.2;const s=new THREE.Mesh(W.rounded(WD,.4,L,.13,4),W.slabMat(CO[e.f]));s.castShadow=s.receiveShadow=true;pv.add(s);
+  if(/dim|aug|-5/.test(e.n))pv.rotation.z=e.tz=.17;else if(push(e))pv.rotation.x=e.tx=-.42/L;
+  g.add(c,pv);e.slab=s;e.pv=pv;c.userData.e=e;slabs.push(c)}
+ e.slab.userData.e=e;slabs.push(e.slab);
+ e.lb=label(e.n,rn(e.n,e.k),e.hid?{bg:"rgba(70,73,112,.9)",fg:"#fff",sub:"#d5d3ee"}:{});ui.add(e.lb);
+ if(rn(e.n,e.k).match(/^I(△7)?$/)&&!e.hid&&e.k=="A")W.house(sc,"home",e.x+3.55,e.z,1.05,.25);
+ sc.add(g);e.g=g});
+S.filter(s=>s.k=="C").forEach(s=>W.town(sc,-s.q0*ZB+1));
+// 行くはずだった場所
+EXP.forEach(x=>{const from=ev.find(e=>x[0]>=e.q&&x[0]<e.q+e.l),to=ev.find(e=>e.q==x[1]),h=near(x[2],to.h),X=laneX(x[3],x[4])+(Math.abs(laneX(x[3],x[4])-to.x)<3.4?3.9:0),y=topY(h);
+ const z=-(x[1]+.5)*ZB,g=W.ghost(3,ZB*.85,"#4a3f66");g.position.set(X,y,z);
+ x.lab=label("行くはず: "+x[2],"",{s:.72,bg:"rgba(74,68,88,.92)",fg:"#fff"});x.lab.position.set(X,y+1.1,z);ui.add(x.lab);
+ const a=new THREE.Vector3(from.x,from.y+.6,-(from.q+from.l-.3)*ZB),b=new THREE.Vector3(X,y+.1,z),m=a.clone().lerp(b,.5);m.y=Math.max(a.y,b.y)+2.2;
+ const G=new THREE.Group();G.add(g,W.arc(new THREE.QuadraticBezierCurve3(a,m,b).getSpacedPoints(20),"#4a3f66"));sc.add(G);x.G=G});
+S.forEach(s=>{const z=-s.q0*ZB+.4;[[0,"A の道"],[-5.5,"借りた道"],[-11,"C の町"]].forEach(([x,t])=>{const l=label(t,"",{bg:"rgba(255,253,248,.0)",s:.85}),m=new THREE.Mesh(new THREE.PlaneGeometry(l.scale.x,l.scale.y),new THREE.MeshBasicMaterial({map:l.material.map,transparent:true,opacity:.7,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.position.set(x,.06,z+1.2);sc.add(m)})});
+const p1=W.person({hair:"#e9b64a",coat:"#f3a83c",legs:"#fff1dd",shoe:"#8a4a36",scarf:"#d8543f",long:true,bob:true,side:1}),p2=W.person({hair:"#3b3140",coat:"#3f6ea8",legs:"#3d4358",shoe:"#2c2a33",scarf:"#f4ead6",hat:"#2f4f7d",side:-1});sc.add(p1,p2);
+const fx=W.effects(sc,LITE);
+// 種類 k の、いまから n 打前と次の打点（秒は曲の時間）
+let bq=0;function beat(k,n){const a=DR[k];let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;a[m][0]<=bq?lo=m+1:hi=m}const i=lo-1-n,l=a[i],x=a[lo];return{i:Math.max(0,i),q:l?l[0]:0,v:l?l[1]:0,ago:l?(bq-l[0])*P:99,next:x?(x[0]-bq)*P:99}}
+const PL=W.pipeline(R,sc,cam);
+
+// ---- 画質: 自動では重いときだけ段階的に下げる
+let ql=LITE?1:2,qAuto=!HQ,ft=16,fn=0;const QN=["軽い","標準","最高"];
+function applyQ(){const w=stage.clientWidth,h=stage.clientHeight,pr=Math.min(devicePixelRatio,[1,1.5,2][ql]);R.setPixelRatio(pr);R.setSize(w,h,false);PL.size(w,h,pr);PL.sp.ao=ql>1;PL.bl.enabled=ql>0;PL.fin.uniforms.amt.value=ql>0?1:0;cam.aspect=w/h;cam.updateProjectionMatrix();$("qb").textContent="画質: "+(qAuto?"自動":QN[ql]);fn=0}
+$("qb").onclick=()=>{if(qAuto){qAuto=false;ql=2}else if(ql>0)ql--;else{qAuto=true;ql=LITE?1:2}applyQ()};
+
+// ---- 位置
+const LAST=ev.at(-1),ss=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+function at(q){let i=ev.findIndex(e=>q<e.q+e.l);if(i<0)i=ev.length-1;const e=ev[i],n=ev[i+1],J=.38,o={e,x:e.x,y:e.y,z:-q*ZB};
+ if(n){const u=(q-(e.q+e.l-J))/J;if(u>0){const k=ss(u);o.air=u<.95;o.x+=(n.x-e.x)*k;o.y+=(n.y-e.y)*k+Math.sin(Math.PI*Math.min(1,u))*(.7+Math.abs(n.x-e.x)*.1)}else hop()}else hop();
+ function hop(){if(!calm)o.y+=Math.abs(Math.sin(Math.PI*Math.max(0,q)))*.22}
+ return o}
+let walkK=0,mode="auto",cp=new THREE.Vector3(8,14,14),ct=new THREE.Vector3(),first=true;
+const oc=new OrbitControls(cam,R.domElement);oc.enabled=false;oc.enableDamping=true;let lastP=new THREE.Vector3();
+let ce=null,ca=-1,cs=null;
+function draw(t,dt){
+ const q=(t-T0)/P,a=at(q),e=a.e,asp=cam.aspect,nar=asp<1?1.35:1;
+ const tau=q-e.q,press=e.hid||calm?0:-.2*Math.exp(-4.5*Math.max(0,tau))*Math.cos(8*tau)*(1-Math.exp(-30*Math.max(0,tau))),b1=at(q+.06),yaw=Math.atan2(-(b1.x-a.x),-(b1.z-a.z)),air=a.air;
+ W.uT.value=calm?0:performance.now()/1000;
+ [[p1,.42],[p2,-.42]].forEach(([p,o])=>{p.position.set(a.x+o*Math.cos(yaw),a.y+(air?0:press),a.z-o*Math.sin(yaw));p.rotation.y=yaw;W.pose(p,q*Math.PI*2,air,calm?0:1)});
+ // 狙い
+ let i=AIM.length-1;while(i>0&&q<AIM[i][0]-.15)i--;if(i!==ca){ca=i;$("ah").textContent=AIM[i][2];$("ap").textContent=AIM[i][3]}
+ // カメラ
+ let jump=false;
+ const end=q>=LAST.q+LAST.l-6,m=mode=="auto"?AIM[i][1]:mode,F=e.s;
+ if(mode=="free"){const d=new THREE.Vector3(a.x,a.y,a.z).sub(lastP);if(d.length()<30){cam.position.add(d);oc.target.add(d)}else{oc.target.set(a.x,a.y,a.z);cam.position.set(a.x+10,a.y+9,a.z+14)}oc.update()}
+ else{let np,nt;const cx=a.x*(asp<1?.95:.55);
+  if(m=="side"){np=[46*nar,12.5,a.z-5*(asp<1?.8:1)];nt=[-2,asp<1?1.5:7.4,a.z-5*(asp<1?.8:1)]}
+  else if(m=="top"){np=[-4.5,38*nar,a.z+16];nt=[-4.5,2,a.z-6]}
+  else{const zz=end?-(LAST.q+LAST.l-6)*ZB:a.z;np=[cx+8*nar,a.y+9.5*nar,zz+13*nar];nt=[cx-.8,a.y-.6,(end?a.z:zz)-6]}
+  np=new THREE.Vector3(...np);nt=new THREE.Vector3(...nt);
+  // 進行方向は遅れず追い、視点の切り替えだけ滑らかにする
+  const dz=a.z-lastP.z;jump=first||Math.abs(dz)>25;if(first||Math.abs(dz)>25){cp.copy(np);ct.copy(nt);first=false}else{if(!(end&&m=="walk"))cp.z+=dz;ct.z+=dz;const k=1-Math.exp(-dt*2.3);cp.lerp(np,k);ct.lerp(nt,k)}
+  const fv=m=="side"?31:m=="top"?36:42;if(Math.abs(cam.fov-fv)>.02){cam.fov+=(fv-cam.fov)*(first||dt==0?1:1-Math.exp(-dt*2.3));cam.updateProjectionMatrix()}
+  const T=calm?0:performance.now()/1000;cam.position.copy(cp);cam.position.x+=Math.sin(T*.31)*.35;cam.position.y+=Math.sin(T*.43)*.22;cam.lookAt(ct)}
+ lastP.set(a.x,a.y,a.z);
+ // 空と光 = 調の明るさ
+ const mo=W.MOOD[e.hid?"n":e.k=="C"?"C":e.f=="b"?"b":"A"],kk=jump?1:1-Math.exp(-dt*2.1);for(const k in mo)mo[k].isColor?now_[k].lerp(mo[k],kk):now_[k]+=(mo[k]-now_[k])*kk;
+ sun.position.set(a.x+24,38,a.z+18);sun.target.position.set(a.x-3,0,a.z-10);sun.color.copy(now_.sun);sun.intensity=now_.sunI;hemi.color.copy(now_.sky);hemi.groundColor.copy(now_.gnd);hemi.intensity=now_.hemiI;sc.environmentIntensity=now_.env;
+ sc.fog.color.copy(now_.hor);sky.u.top.value.copy(now_.top);sky.u.hor.value.copy(now_.hor);sky.u.sunC.value.copy(now_.sun);sky.u.night.value=now_.night;sky.mesh.position.copy(cam.position);
+ W.glow.emissiveIntensity=.15+now_.night*3.2;lantern.intensity=Math.max(0,now_.night-.3)*34;lantern.position.set(a.x,a.y+2.3,a.z-1.2);clouds.position.x=calm?0:Math.sin(performance.now()/60000)*9;
+ chunks.forEach(c=>c.visible=c.userData.z-a.z<70&&c.userData.z-a.z>-205);
+ {const k=jump?1:1-Math.exp(-dt*2);walkK+=((m=="walk"?1:0)-walkK)*k}
+ // 打音は風に変える: バスドラムで木がしなり、スネアで花びらが流れ、ハイハットで水面がきらめく
+ bq=q;let sw=0,gu=0,lf=0;if(!calm){for(let n=0;n<4;n++){const k=beat("k",n),s=beat("s",n);sw+=k.v*Math.exp(-2.4*k.ago)*Math.sin(k.ago*7.5);lf+=s.v*(1-Math.exp(-6*s.ago))*Math.exp(-2.2*s.ago)}
+  const f=beat("s",0).i;for(let n=0;n<7;n++)gu+=1-Math.exp(-2.6*beat("s",n).ago);gu+=Math.max(0,f-6)}
+ const h0=beat("h",0);W.uB.value.set(sw,lf,calm?0:h0.v*Math.exp(-4*h0.ago));
+ fx.update(a,now_.night,W.uT.value,gu*.5,lf*.3);
+ const near_=m=="walk"||mode=="free"?11:9;
+ ev.forEach(x=>{const d=x.q-q,on=x===e;x.g.visible=d<44&&d>-26;if(!x.g.visible){x.lb.visible=false;return}x.g.position.y=(calm?0:-(1-ss((42-d)/9))*(x.y+1))+(on?press:0)-(d<0&&!on?walkK*ss(-(d+x.l)/.45)*Math.max(0,x.y-e.y+1.4):0);x.lb.visible=d<near_&&d+x.l>(m=="side"?-3.5:0)&&!(on&&(m=="walk"||m=="free"));
+  x.lb.material.opacity=on?1:d>0?Math.min(.9,Math.max(0,(near_-d)/3)):Math.max(0,.55+(d+x.l)*.16);
+  const w0=x.lb.userData.w??=[x.lb.scale.x,x.lb.scale.y],sd=m=="side"&&!x.hid,k=sd?Math.min(1,(x.l*ZB-.5)/w0[0]):1;
+  x.lb.scale.set(w0[0]*k,w0[1]*k,1);x.lb.position.set(x.x+(sd?1.75:0),sd?x.y-1.5:x.y+(on?2.6:1.15),x.z);
+  if(!x.hid)x.slab.material.emissiveIntensity=on?.22:0;
+  if(x.pv&&!calm){const w=on?Math.sin(q*Math.PI*4)*.035:0;if(x.tz)x.pv.rotation.z=x.tz+w}});
+ EXP.forEach(x=>{const d=x[1]-q,v=d<5?d>-1.5?Math.min(1,(5-d)/1.5,(d+1.5)/1):0:0;x.G.visible=x.lab.visible=v>.01;x.lab.material.opacity=v;if(x.G.visible)x.G.traverse(o=>{if(o.material){o.userData.o??=o.material.opacity;o.material.opacity=o.userData.o*v}})});
+ if(e!==ce){ce=e;$("ch").textContent=e.hid?"("+e.n+")":e.n;$("ch").style.color=`var(--${e.f})`;$("rn").textContent=rn(e.n,e.k)+(e.hid?"　伴奏なし":"");$("key").textContent="key "+e.k}
+ if(F!==cs){cs=F;$("sec").textContent=F.n;S.forEach(s=>s.el.classList.toggle("on",s===F))}
+ $("pos").style.left=Math.min(100,Math.max(0,q/TOT*100))+"%";
+ R.info.reset();PL.cp.render(dt);R.autoClear=false;const tm=R.toneMapping;R.toneMapping=THREE.NoToneMapping;R.setRenderTarget(null);R.clearDepth();R.render(ui,cam);R.toneMapping=tm;R.autoClear=true;
+ if(qAuto&&!document.hidden&&dt>0&&dt<.1){ft+=(dt*1000-ft)*.04;if(++fn>150&&ft>25&&ql>0){ql--;ft=16;applyQ()}}}
+const TOT=S.at(-1).q1;
+S.forEach(s=>{const b=document.createElement("button");b.textContent=s.k=="C"?"C":s.q1-s.q0<8?"":s.n;b.title=s.n;b.setAttribute("aria-label",s.n);b.style.cssText=`width:${(s.q1-s.q0)/TOT*100}%;--k:var(--${s.k=="C"?"c":"d"})`;b.onclick=()=>go(s.b?T0+s.q0*P:0);s.el=b;$("map").append(b)});
+
+// ---- 操作
+const setMode=c=>{mode=c;oc.enabled=c=="free";if(c=="free")oc.target.copy(lastP);document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c==c))};
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>setMode(b.dataset.c));
+$("hb").onclick=()=>$("help").hidden=!$("help").hidden;
+$("start").onclick=()=>{$("help").hidden=true;if(ready)pl.playVideo()};
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{rate=+b.dataset.r;ready&&pl.setPlaybackRate(rate);document.querySelectorAll("[data-r]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+const ray=new THREE.Raycaster();let dn=null;
+R.domElement.addEventListener("pointerdown",e=>dn=[e.clientX,e.clientY]);
+R.domElement.addEventListener("pointerup",e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const r=R.domElement.getBoundingClientRect();
+ ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const h=ray.intersectObjects(slabs.filter(s=>s.userData.e.g.visible))[0];if(h)go(T0+h.object.userData.e.q*P)});
+new ResizeObserver(applyQ).observe(stage);applyQ();
+
+// ---- 動画と同期
+let pl,ready=false,lt=0,lp=performance.now(),rate=1,test=null;
+function go(t){if(!ready)return;pl.seekTo(Math.max(0,t+.01),true);pl.playVideo();lt=t;lp=performance.now()}
+function tick(){const now=performance.now(),dt=Math.min(.1,(now-lp)/1000);
+ if(test!==null)lt=test;else if(ready){const c=pl.getCurrentTime()||0,play=pl.getPlayerState()===1;let t=play?lt+(now-lp)/1000*rate:c;if(!play||Math.abs(c-t)>.3)t=c;else t+=(c-t)*.03;lt=t}
+ lp=now;draw(lt,dt);requestAnimationFrame(tick)}
+window.__walk={set:t=>{test=t;first=true},time:t=>{test=t},ev,setMode,state:()=>({wind:W.uB.value.toArray(),ql,ft,calls:R.info.render.calls,tris:R.info.render.triangles,lt,q:(lt-T0)/P,ready})};
+window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{videoId:"ctAMLdnQUfI",playerVars:{playsinline:1,rel:0,origin:location.origin},
+ events:{onReady:()=>ready=true,onPlaybackRateChange:e=>rate=e.data,onError:e=>{$("ap").textContent="動画を再生できません (YouTube "+e.data+")"}}})};
+tick();
+const y=document.createElement("script");y.src="https://www.youtube.com/iframe_api";document.head.append(y);
+</script>
+</body>
+</html>

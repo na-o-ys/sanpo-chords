@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>散歩の邪魔 コード進行解説</title>
+<meta name="description" content="動画と同期してコード進行を解説するファンメイドページ">
+<meta property="og:title" content="散歩の邪魔 コード進行解説"><meta property="og:description" content="動画と同期してコード進行を解説するファンメイドページ"><meta property="og:type" content="website">
+<meta property="og:url" content="https://na-o-ys.github.io/sanpo-chords/"><meta property="og:image" content="https://na-o-ys.github.io/sanpo-chords/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 16 16 5l12 11v11H4z' fill='%23d2553f'/%3E%3Cpath d='M13 27v-8h6v8z' fill='%23fff4e0'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f4ee;--panel:#fff;--ink:#23231f;--sub:#69675f;--line:#dedacf;--d:#2f6f9f;--b:#8a4fa3;--s:#b4531a;--p:#5d6b2f}
+@media(prefers-color-scheme:dark){:root{--bg:#191a1c;--panel:#232528;--ink:#efede6;--sub:#a5a39b;--line:#3a3c40;--d:#7db8e2;--b:#cc9be0;--s:#f0a06c;--p:#b5c67c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+header,.lane,.map{grid-column:1/-1}
+h1{font-size:19px;margin:0}h1 a{font-size:13px;color:var(--d);margin-left:10px}h1 small{font-weight:400;color:var(--sub);font-size:13px;margin-left:10px}
+.video{aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden}.video iframe,.video #yt{width:100%;height:100%;border:0;display:block}
+.now{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 18px;display:flex;flex-direction:column;min-width:0}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.big{font-size:54px;font-weight:700;line-height:1.15;white-space:nowrap}
+.deg{font-size:17px;min-height:1.7em}.why{margin:2px 0 6px;font-size:15px;line-height:1.65;min-height:5em}.next{color:var(--sub);font-size:14px}
+svg.kb{width:100%;height:auto;margin-top:10px;display:block}
+.beats{display:flex;gap:6px;margin:6px 0}.beats i{height:5px;flex:1;background:var(--line);border-radius:3px}.beats i.on{background:var(--ink)}
+.lane{position:relative;height:76px;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.track{position:absolute;top:0;left:0;height:100%;will-change:transform}
+.lane button{position:absolute;top:10px;height:54px;border:0;border-left:4px solid var(--c);border-radius:4px;background:color-mix(in srgb,var(--c) 13%,var(--panel));color:var(--ink);text-align:left;padding:4px 7px;font:inherit;overflow:hidden;white-space:nowrap;cursor:pointer}
+.lane button b{display:block;font-size:15px;line-height:1.5}.lane button span{font-size:11px;color:var(--sub);display:block;line-height:1.4}
+.lane button.on{background:var(--c);color:var(--panel)}.lane button.on span{color:inherit}
+.head{position:absolute;left:22%;top:0;bottom:0;width:2px;background:var(--ink);z-index:2;pointer-events:none}
+.bar{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin-top:10px}
+.ctl button{font:inherit;padding:5px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend span{margin-right:12px;white-space:nowrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+.map{display:grid;gap:8px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 16px;cursor:pointer;display:grid;grid-template-columns:52px 1fr;gap:2px 12px;text-align:left;font:inherit;color:inherit;width:100%}
+.sec time{color:var(--sub);font-variant-numeric:tabular-nums}.sec b em{font-style:normal;font-weight:400;font-size:13px;color:var(--sub);margin-left:8px}
+.sec p{grid-column:2;margin:0;font-size:15px}.sec .prog{font-size:14px;color:var(--sub)}
+.sec .rom{color:var(--d)}
+.sec.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--ink)}
+.gl{grid-column:1/-1}.gl h2{font-size:16px;margin:8px 0}.gl dl{margin:0;display:grid;grid-template-columns:minmax(120px,240px) 1fr;gap:6px 16px;font-size:14px}.gl dt{font-weight:600}.gl dd{margin:0}
+button:focus-visible{outline:2px solid var(--d);outline-offset:2px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:10px;gap:10px}.big{font-size:42px}.video{position:sticky;top:0;z-index:5}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>散歩の邪魔<small>いよわ feat. 春日部つむぎ ／ 実音表記・キー A（途中で C）・4/4・約92 BPM</small> <a href="walk.html">3Dで見る</a></h1></header>
+<div><div class="video"><div id="yt"></div></div>
+<div class="ctl"><span>速度</span><button data-r="0.5">0.5</button><button data-r="0.75">0.75</button><button data-r="1" aria-pressed="true">1</button>
+<button id="loop" aria-pressed="false">この区間をループ</button></div></div>
+<div class="now"><div class="meta"><span id="sec"></span><span id="key"></span></div>
+<div class="big" id="ch">–</div><div class="deg" id="deg"></div><div class="beats"><i></i><i></i><i></i><i></i></div>
+<p class="why" id="why"></p><div class="next" id="nx"></div><svg class="kb" id="kb" viewBox="0 0 280 74" role="img" aria-label="構成音"></svg></div>
+<div class="lane"><div class="track" id="tr"></div><div class="head"></div></div>
+<div class="legend ctl" style="grid-column:1/-1;margin:0"><span style="--c:var(--d)"><i></i>キー内の和音</span><span style="--c:var(--b)"><i></i>借用和音（同主短調など）</span><span style="--c:var(--s)"><i></i>一時的なドミナント</span><span style="--c:var(--p)"><i></i>半音でつなぐ経過和音</span></div>
+<div class="map" id="map"></div>
+<section class="gl"><h2>用語</h2><dl>
+<dt>I・IIm7・V など（ローマ数字）</dt><dd>キーの主和音を I として数えた番号。C へ転調中は C が I です。キーが変わっても役割を比べられます。</dd>
+<dt>II–V–I（ツーファイブワン）</dt><dd>準備→緊張→解決の定番。A なら Bm7→E→A、C なら Dm7→G7→C。</dd>
+<dt>借用和音</dt><dd>同じ主音の短調などから借りた和音。この曲では F・G・Dm など。</dd>
+<dt>A/C# のような表記</dt><dd>右側が低音。和音は同じでも、低音の流れが滑らかになります。</dd>
+<dt>※推定</dt><dd>D#・F#・A までは確かで、残る1音が C か C# かを決めきれないコード。C のほうが強く出ているので D#dim7 としました。</dd></dl><p style="font-size:13px;color:var(--sub)">非公式のファンメイドです。コードは音源の解析による推定で、解説は個人の解釈です。原曲: <a href="https://www.youtube.com/watch?v=ctAMLdnQUfI">散歩の邪魔 / いよわ feat. 春日部つむぎ</a></p></section>
+</main>
+<script src="data.js"></script>
+<script>
+const $=i=>document.getElementById(i),ev=[];
+S.forEach(s=>{s.t0=s.b?T0+s.b*4*P:0;s.m.forEach((m,i)=>{let q=(s.b+i)*4;m.split(" ").forEach(c=>{const[n,d,f,l]=c.split("|");
+  const e={n,d,f,t:T0+q*P,e:T0+(q+ +l)*P,s,q};ev.push(e);q+=+l})})});
+S.forEach((s,i)=>s.t1=S[i+1]?T0+S[i+1].b*4*P:END);
+const Q={"":[0,4,7],m:[0,3,7],"7":[0,4,7,10],m7:[0,3,7,10],"△7":[0,4,7,11],"6":[0,4,7,9],"△9":[0,4,7,11,14],"m7-5":[0,3,6,10],dim7:[0,3,6,9],aug:[0,4,8]};
+function tones(n){if(n=="N.C.")return{};const[a,bs]=n.split("/"),m=a.match(/^([A-G](?:#|b)?)(.*)$/),r=NN[m[1]];return{t:Q[m[2]].map(x=>(r+x)%12),b:bs?NN[bs]:r}}
+function kb(n){const{t=[],b}=tones(n);let w="",k="";const W=[0,2,4,5,7,9,11];
+ for(let o=0;o<2;o++){W.forEach((p,i)=>{const x=(o*7+i)*20,on=t.includes(p)||p===b;
+  w+=`<rect x="${x+.5}" y=".5" width="19" height="72" rx="2" fill="${on?"var(--c)":"#fff"}" stroke="#8a8880"/>`+(p===b&&!o?`<text x="${x+10}" y="66" text-anchor="middle" font-size="9" fill="var(--panel)">B</text>`:"")});
+  [[1,1],[3,2],[6,4],[8,5],[10,6]].forEach(([p,i])=>{const x=(o*7+i)*20-6,on=t.includes(p)||p===b;
+  k+=`<rect x="${x}" y="0" width="12" height="44" rx="2" fill="${on?"var(--c)":"#333"}" stroke="#333"/>`+(p===b&&!o?`<text x="${x+6}" y="39" text-anchor="middle" font-size="9" fill="var(--panel)">B</text>`:"")})}
+ $("kb").innerHTML=w+k}
+// レーン
+const X=88;let h="";for(let i=0;i<=67;i++)h+=`<div class="bar" style="left:${i*4*X}px"></div>`;
+$("tr").innerHTML=h+ev.map((e,i)=>`<button data-i="${i}" title="${e.n}　${e.d}" style="--c:var(--${e.f});left:${e.q*X+2}px;width:${(e.e-e.t)/P*X-4}px"><b>${e.n}</b><span>${rn(e.n,e.s.k).replace("N.C.","")}</span></button>`).join("");
+const lb=[...$("tr").querySelectorAll("button")];
+const fm=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+$("map").innerHTML=S.map((s,i)=>`<button class="sec" data-i="${i}"><time>${fm(s.t0)}</time><b>${s.n}<em>key ${s.k}</em></b><p class="prog">${s.g}</p><p class="prog rom">${rg(s.g,s.k)}</p><p>${s.t}</p></button>`).join("");
+const sb=[...$("map").children];
+let pl,ready=false,lt=0,lp=0,ce=-2,cs=-1,loop=null,rate=1;
+function go(t){if(!ready)return;pl.seekTo(Math.max(0,t+.01),true);pl.playVideo();lt=t;lp=performance.now()}
+$("tr").onclick=e=>{const b=e.target.closest("button");if(b){const c=ev[b.dataset.i];if(loop&&loop!==c.s)setLoop(null);go(c.t)}};
+$("map").onclick=e=>{const b=e.target.closest("button");if(b){const s=S[b.dataset.i];if(loop)setLoop(s);go(s.t0)}};
+function setLoop(s){loop=s;$("loop").setAttribute("aria-pressed",!!s);$("loop").textContent=s?"ループ中："+s.n:"この区間をループ"}
+$("loop").onclick=()=>setLoop(loop?null:S[Math.max(cs,0)]);
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{rate=+b.dataset.r;ready&&pl.setPlaybackRate(rate);document.querySelectorAll("[data-r]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+function draw(t){
+ $("tr").style.transform=`translateX(${$("tr").parentNode.clientWidth*.22-(t-T0)/P*X}px)`;
+ const i=ev.findIndex(e=>t>=e.t&&t<e.e),e=ev[i];
+ if(i!==ce){ce=i;lb.forEach((b,j)=>b.classList.toggle("on",j===i));
+  document.querySelector(".now").style.setProperty("--c",`var(--${e?e.f:"d"})`);
+  $("ch").textContent=e?e.n:"–";$("ch").style.color=e?`var(--${e.f})`:"";$("deg").textContent=e?(e.n=="N.C."?e.d:rn(e.n,e.s.k)+(e.d.match(/（.*/)||[""])[0])+(LOW[e.s.b+":"+e.n]?"　※推定（"+LOW[e.s.b+":"+e.n]+"）":""):"";$("why").textContent=e?(W1[e.s.b+":"+e.n]||W1[e.s.k+":"+e.n]||""):"再生すると、鳴っているコードの解説がここに出ます。";
+  const n=e?ev[i+1]:t<T0?ev[0]:null;$("nx").textContent=n?"次  "+n.n:"";kb(e?e.n:"N.C.")}
+ let j=S.findIndex(s=>t>=s.t0&&t<s.t1);if(j<0)j=S.length-1;
+ if(j!==cs){cs=j;sb.forEach((b,k)=>b.classList.toggle("on",k===j));$("sec").textContent=S[j].n;$("key").textContent="key "+S[j].k}
+ const bt=t<T0?-1:Math.floor((t-T0)/P)%4;document.querySelectorAll(".beats i").forEach((x,k)=>x.classList.toggle("on",k===bt))}
+function tick(){ // getCurrentTime は更新が粗いので補間する
+ if(ready){const now=performance.now(),c=pl.getCurrentTime()||0,play=pl.getPlayerState()===1;
+  let t=play?lt+(now-lp)/1000*rate:c;if(!play||Math.abs(c-t)>.3)t=c;else t+=(c-t)*.03;lt=t;lp=now;
+  if(loop&&play&&t>=loop.t1-.03){pl.seekTo(loop.t0,true);lt=loop.t0}draw(lt)}
+ requestAnimationFrame(tick)}
+window.onYouTubeIframeAPIReady=()=>{pl=new YT.Player("yt",{videoId:"ctAMLdnQUfI",playerVars:{playsinline:1,rel:0,origin:location.origin},
+ events:{onReady:()=>ready=true,onPlaybackRateChange:e=>rate=e.data,onError:e=>$("deg").textContent="動画を再生できません (YouTube "+e.data+")"}})};
+draw(0);tick();
+const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.append(sc);
+</script>
+</body>
+</html>
