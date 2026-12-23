@@ -211,8 +211,8 @@ function draw(t,dt){
  const end=q>=LAST.q+LAST.l-6,m=mode=="auto"?AIM[i][1]:mode,F=e.s;
  if(mode=="free"){const d=new THREE.Vector3(a.x,a.y,a.z).sub(lastP);if(d.length()<30){cam.position.add(d);oc.target.add(d)}else{oc.target.set(a.x,a.y,a.z);cam.position.set(a.x+10,a.y+9,a.z+14)}oc.update()}
  else{let np,nt;const cx=a.x*(asp<1?.95:.55);
-  if(m=="side"){np=[46*nar,12.5,a.z-5*(asp<1?.8:1)];nt=[-2,asp<1?1.5:7.4,a.z-5*(asp<1?.8:1)]}
-  else if(m=="top"){np=[-4.5,38*nar,a.z+16];nt=[-4.5,2,a.z-6]}
+  if(m=="side"){np=[46*nar,12.5,a.z-5*(asp<1?.8:1)];nt=[-2,asp<.6?9:asp<1?1.5:7.4,a.z-5*(asp<1?.8:1)]}
+  else if(m=="top"){const tx=asp<1?a.x*.7-1:-4.5;np=[tx,38*nar,a.z+16];nt=[tx,2,a.z-6]}
   else{const zz=end?-(LAST.q+LAST.l-6)*ZB:a.z;np=[cx+8*nar,a.y+9.5*nar,zz+13*nar];nt=[cx-.8,a.y-.6,(end?a.z:zz)-6]}
   np=new THREE.Vector3(...np);nt=new THREE.Vector3(...nt);
   // 進行方向は遅れず追い、視点の切り替えだけ滑らかにする
